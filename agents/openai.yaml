@@ -1,0 +1,4 @@
+interface:
+  display_name: "科普视频总导演"
+  short_description: "统筹中文科普的论证与分镜、艺术风格、配音校对、独立审片和跨期复盘"
+  default_prompt: "用 $science-video-director 把这份材料做成一条中文科普视频，先联写旁白与画面，再完成配音、动画和独立审片。"

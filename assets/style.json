@@ -1,0 +1,31 @@
+{
+  "format": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "language": "zh-CN"
+  },
+  "art": {
+    "intent": "纪录片里的桌面实验。用真实物件建立直觉，用同一物件的可计算变化解释机制。",
+    "palette": {
+      "paper": "#F6F2E9",
+      "ink": "#192D39",
+      "fixed": "#19685D",
+      "change": "#AF421D"
+    },
+    "material": "暖白纸面，细墨线与不透明色块。实证截图保留原色和比例。",
+    "fonts": {
+      "chinese": "PingFang SC, Noto Sans CJK SC, sans-serif",
+      "latin": "Inter, Helvetica, sans-serif",
+      "math": "STIX Two Math, serif"
+    },
+    "camera": "先交代全貌，跟随一次有信息增量的变化，再回到相同尺度比较。读数时稳住。",
+    "motion": "青绿配实线指已知量，赭红配虚线指改变量。被选中对象保持名称与形状，变化由同一份数据驱动。",
+    "captions": "在实际字号下留底部安全区，按意群换行。只让名称、数字和短标注进入主图。"
+  },
+  "voice": {
+    "direction": "用克制、好奇的纪录片口吻给一个人讲清原理。提问后给判断时间，转折时重读改变答案的词，说明条件时不吞音，句尾自然收住。",
+    "continuity": "同一位讲述者、同一收音距离。按意群连读，保留思考和呼吸，不逐字匀速。",
+    "speaker": "按当期要求沿用声音，首期选定后记录可复用的非敏感标识。"
+  }
+}
