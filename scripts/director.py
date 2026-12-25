@@ -9,6 +9,7 @@ from pathlib import Path
 
 
 def routing(p):
+    p.add_argument("--scope", choices=["script", "full"], help="只做讲稿和分镜，或启用完整制作路由")
     p.add_argument("--engine", choices=["auto", "custom", "hyperframes", "remotion", "manim"])
     p.add_argument("--voice", choices=["sound", "existing", "silent", "ttscn", "mimo-v2-5-tts"])
     p.add_argument("--root", action="append", dest="roots", type=Path, default=[])
@@ -66,6 +67,7 @@ def cli():
             engine=a.engine,
             voice=a.voice,
             roots=a.roots,
+            scope=a.scope,
         )
     if a.command == "verify":
         return verify(a.qa, a.report, a.producer)
@@ -74,7 +76,7 @@ def cli():
     ep = a.episode.resolve()
     channel(ep)
     if a.command == "route":
-        return dispatch(ep, a.engine, a.voice, a.roots)
+        return dispatch(ep, a.engine, a.voice, a.roots, scope=a.scope)
     if a.command == "build":
         data = compile_tracks(ep)
         template = {

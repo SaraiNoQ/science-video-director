@@ -22,10 +22,55 @@ class MiMoTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.ep = self.root / "episodes" / "demo"
-        with patch.dict(os.environ, {"MIMO_API_KEY": ""}):
+        with patch.dict(os.environ, {"MIMO_TTS_API_KEY": "", "MIMO_API_KEY": ""}):
             episode.initialize(self.root, "demo", "", example=True)
             self.data = compile_tracks(self.ep)
         self.payload = mimo.passage(self.ep, ["S1", "S2"])
+
+    def test_script_scope_persists_and_blocks_recording(self):
+        episode.dispatch(self.ep, scope="script")
+        config = episode.dispatch(self.ep)
+        self.assertEqual([j["stage"] for j in config["stages"]], ["story", "shots", "edit"])
+        with patch("mimo.api_key") as key, patch("mimo.http.client.HTTPSConnection") as connect:
+            with patch("sys.argv", ["mimo.py", str(self.ep), "S1", "--out", str(self.ep/"test.wav")]):
+                with self.assertRaisesRegex(ValueError, "仅审稿"):
+                    mimo.main()
+            key.assert_not_called()
+            connect.assert_not_called()
+        episode.dispatch(self.ep, scope="full")
+        self.assertEqual(self.payload, mimo.passage(self.ep, ["S1", "S2"]))
+        config.pop("scope")
+        save(self.ep / "dispatch.json", config)
+        self.assertEqual(episode.dispatch(self.ep)["scope"], "full")
+
+    def test_join_and_separate_captions(self):
+        plan = load(self.ep / "plan.json")
+        shots = plan["chapters"][0]["shots"]
+        shots[1]["join_previous"] = True
+        save(self.ep / "plan.json", plan)
+        data = compile_tracks(self.ep)
+        text = mimo.passage(self.ep, ["S1", "S2"])["messages"][1]["content"]
+        self.assertEqual(text, "".join(s["spoken"] for s in data["shots"][:2]))
+        self.assertEqual(len(load(self.ep / "build/captions.json")), len(data["shots"]))
+        self.assertTrue((self.ep / "build/narration.md").read_text().startswith(shots[0]["line"] + shots[1]["line"]))
+        shots[0]["join_previous"] = True
+        save(self.ep / "plan.json", plan)
+        with self.assertRaisesRegex(ValueError, "join_previous"):
+            compile_tracks(self.ep)
+
+    def test_prefer_tts_key(self):
+        with patch.dict(os.environ, {"MIMO_TTS_API_KEY": " preferred ", "MIMO_API_KEY": "old"}):
+            self.assertEqual(mimo.api_key(), "preferred")
+
+    def test_writing_lesson(self):
+        path = self.ep / "confirmed.json"
+        lesson = {"kind": "writing", "anchor": "S2", "verified": True,
+                  "observation": "动作已交代结果", "action": "试删末句复述"}
+        save(path, [lesson])
+        self.assertEqual(episode.learn(self.ep, path)["added"], 1)
+        self.assertEqual(episode.learn(self.ep, path)["added"], 0)
+        episode.initialize(self.root, "next", "", example=True, scope="script")
+        self.assertEqual(load(self.root / "episodes/next/prior.json")[0]["action"], lesson["action"])
 
     def test_defaults_and_overrides(self):
         config = load(self.ep / "dispatch.json")
@@ -56,7 +101,7 @@ class MiMoTests(unittest.TestCase):
         compile_tracks(ep)
         self.assertEqual(mimo.passage(ep, ["S1"])["audio"]["voice"], "茉莉")
 
-    @patch.dict(os.environ, {"MIMO_API_KEY": "  "})
+    @patch.dict(os.environ, {"MIMO_TTS_API_KEY": "", "MIMO_API_KEY": "  "})
     @patch("mimo.http.client.HTTPSConnection")
     def test_no_key(self, connect):
         with patch("sys.stdin.isatty", return_value=False):
@@ -66,7 +111,7 @@ class MiMoTests(unittest.TestCase):
         with patch("sys.stdin.isatty", return_value=True), patch("getpass.getpass", return_value="test"):
             self.assertEqual(mimo.api_key(), "test")
 
-    @patch.dict(os.environ, {"MIMO_API_KEY": "offline-test-only"})
+    @patch.dict(os.environ, {"MIMO_TTS_API_KEY": "", "MIMO_API_KEY": "offline-test-only"})
     @patch("mimo.http.client.HTTPSConnection")
     def test_cloud_request(self, connect):
         response = connect.return_value.getresponse.return_value

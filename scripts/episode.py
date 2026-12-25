@@ -28,15 +28,16 @@ def channel(ep):
     return ep.parent.parent
 
 
-def dispatch(ep, engine=None, voice=None, roots=()):
+def dispatch(ep, engine=None, voice=None, roots=(), *, scope=None):
     root = channel(ep)
     config = ep / "dispatch.json"
     old = load(config) if config.exists() else {}
     engine = engine or old.get("engine", "auto")
     if not voice:
         voice = old.get("voice") or load(ep / "style.json")["voice"].get("route") or DEFAULT_VOICE
-    jobs = routes(root, engine=engine, voice=voice, roots=roots)
-    result = {"engine": engine, "voice": voice, "stages": jobs}
+    scope = scope if scope is not None else old.get("scope", "full")
+    jobs = routes(root, engine=engine, voice=voice, roots=roots, scope=scope)
+    result = {"scope": scope, "engine": engine, "voice": voice, "stages": jobs}
     save(config, result)
     return result
 
@@ -102,6 +103,7 @@ def learn(ep, path):
             "weak-shot",
             "transition",
             "keeper",
+            "writing",
         ):
             raise ValueError("复盘类型或字段无效")
         if entry.get("verified") is not True:

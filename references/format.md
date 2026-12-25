@@ -17,7 +17,9 @@ python3 "$D" build "$C/episodes/ratio-example"
 | evidence 数组 | id、type、claim、source、locator | type 为 source / calculation / example / interpretation。分别标注资料、可核算式、示意前提、推断。source 写来源名及可访问 URL 或文件名，locator 写页码、图表、时码或算式。 |
 | chapters 数组 | id、question、result、bridge、shots | 除末章外须写 bridge，与下一章首句一起审。可单章。 |
 | shots 数组 | id、claim、line、object、before、action、after、cue、cut | claim 是证据 ID 或非空数组。line 是口播或无声讲解文字。object 是保留身份的主体。cue 给出触发动作的原词，cut 写与下一镜的关联或收束。 |
-| 镜头可选 | say、caption、direction、asset、seconds_est | 分开口语写法与字幕显示。direction 等仅给制作人员。素材记录出处、使用范围和授权状态。估时不用于最终对轴。 |
+| 镜头可选 | say、caption、direction、asset、seconds_est、join_previous | 分开口语写法与字幕显示。direction 等仅给制作人员。素材记录出处、使用范围和授权状态。估时不用于最终对轴。 |
+
+同一自然段拆成多镜时，续镜设 `"join_previous": true`，直接接在前镜文字之后，标点和必要空格写在原文里。章首不接续。缺省按旧格式另起一段。narration.md 与随包 MiMo 脚本按此拼接，字幕、镜号和触发词仍各自独立。送读时一次选完整意群。
 
 各层 ID 全局唯一，不含空格。每次 build 在 E/build 覆盖派生结果。timeline.json 是编译后的单集，含版本、镜头、表演指导和章界。storyboard.md 可独立阅读。narration.md 保留解说稿，speech.txt 按章汇总口播材料，captions.json 单独保留显示文本，phonemes.json 和 listen.json 用于发音复核。timing.blank.json 只提供空白时间轴。已有 timing.json、成片与历史审片不覆盖。
 

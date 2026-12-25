@@ -12,7 +12,7 @@ Keep voice settings consistent across segments. Curiosity, clear explanation or 
 ## Timing and captions
 Use the director’s timedtext module for SRT checks.
 
-Measure actual audio, then build timing from its timestamps or local transcription. ASR is a candidate: listen to names, numbers, foreign words, joins, negation and key qualifiers. If a standard spelling conflicts with the speaker's meaning, flag it rather than silently changing the speaker's claim.
+Measure the recording, then build timing from its timestamps or local transcription. For an established voice, sample new joins, the ending and suspected meaning changes. Group recurring risks and stop when clear and aligned. Broaden the review for systematic errors or when requested. Use ASR to locate potential errors, preserving the speaker's meaning.
 
 
 

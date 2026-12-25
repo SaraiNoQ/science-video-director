@@ -9,7 +9,7 @@ PARTNERS = {
     "shots": ("video-shot-planner", "与口播同步设计分镜，逐镜关联论点、初态、变化、结果和下一镜。"),
     "edit": (
         "anti-defensive-writing-zh",
-        "只改口播，去掉重复免责和套话，保留证据强度、数字和适用条件。",
+        "跨镜连读，试删同义总结和重复设问。保留原作者分段、必要情绪、数字、反证和适用条件。",
     ),
     "art": ("huashu-art-motion", "只定视觉语言与关键帧，明确画面主次、材质、构图和运动理由。"),
     "motion": ("explainer-motion", "用同一对象的连续变化解释机制，给出动作、触发词和接缝预览。"),
@@ -77,12 +77,14 @@ def _locations(project, roots):
         yield folder / "skills" / "remote-skills", 2
 
 
-def routes(project: Path, *, engine="auto", voice=DEFAULT_VOICE, roots=()) -> list[dict]:
+def routes(project: Path, *, engine="auto", voice=DEFAULT_VOICE, roots=(), scope="full") -> list[dict]:
     """Return stage records. An installed skill is not proof that a tool is available."""
     if engine not in (*ENGINES, "auto", "custom"):
         raise ValueError(f"Unknown engine: {engine}")
     if voice not in ("sound", "existing", "silent", "ttscn", DEFAULT_VOICE):
         raise ValueError(f"Unknown voice: {voice}")
+    if scope not in ("script", "full"):
+        raise ValueError(f"Unknown scope: {scope}")
     installed, plan = {}, []
     for root, depth in _locations(Path(project).expanduser().resolve(), roots):
         for file in _files(root, depth):
@@ -106,14 +108,18 @@ def routes(project: Path, *, engine="auto", voice=DEFAULT_VOICE, roots=()) -> li
         else:
             add(stage, skill, task)
 
-    for stage in ("story", "shots", "edit", "art", "motion"):
+    for stage in ("story", "shots", "edit"):
+        partner(stage)
+    if scope == "script":
+        return plan
+    for stage in ("art", "motion"):
         partner(stage)
     if voice == DEFAULT_VOICE:
         add(
             "speech",
             voice,
-            "需要新配音时先检查 MIMO_API_KEY，缺失时优先请用户安全配置，不回显密钥。"
-            "使用 MiMo 云端 TTS，默认茉莉女声。先试读，失败时暂停配音，不自动换服务。",
+            "需新配音时先检查 MIMO_TTS_API_KEY，兼容 MIMO_API_KEY，不回显。"
+            "MiMo 默认为茉莉。复用合格录音，按意群补录，抽听疑点、接缝和末句。失败时不自动换服务。",
             "provider",
             str(REFERENCES / "speech.md"),
         )
@@ -132,7 +138,7 @@ def routes(project: Path, *, engine="auto", voice=DEFAULT_VOICE, roots=()) -> li
         add(
             "speech",
             voice,
-            "仅用用户点选的配音服务，先确认可用并试读，核验后再录全稿。",
+            "仅用用户点选的配音服务，遵从服务指引。沿用已定音色，只补录需要的内容。",
             "installed",
             installed[voice],
         )

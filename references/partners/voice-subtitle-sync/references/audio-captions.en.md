@@ -7,7 +7,7 @@
 
 The local fingerprint can hash provider, model, voice, expression and parameters. Never submit private voice references, logs or credentials to a public repository.
 
-- Listen to key names, companies, quantities, money, units, dates, negation, reporting qualifiers and foreign words.
+- Spot-check representative names, numbers, negations and qualifiers. Review every occurrence only if the scope or a systematic fault warrants it.
 - Check joins, breaths, pauses and the complete final sentence. Expression instructions must not be spoken.
 - Check music identity/permission, intelligible voice, smooth edges and inappropriate clipping; retain original tracks.
 - UTF-8 SRT: numbering, boundaries, semantic splits and wrapping. Start ≥ 0; end > start. Timing must fit the actual audio.
