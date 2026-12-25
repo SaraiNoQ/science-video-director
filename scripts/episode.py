@@ -9,7 +9,7 @@ import subprocess
 from itertools import groupby
 from pathlib import Path
 
-from routing import routes
+from routing import DEFAULT_VOICE, routes
 from story import ASSETS, compile_tracks, digest, items, load, require, save, words
 from timedtext import export_srt
 
@@ -33,7 +33,8 @@ def dispatch(ep, engine=None, voice=None, roots=()):
     config = ep / "dispatch.json"
     old = load(config) if config.exists() else {}
     engine = engine or old.get("engine", "auto")
-    voice = voice or old.get("voice", "sound")
+    if not voice:
+        voice = old.get("voice") or load(ep / "style.json")["voice"].get("route") or DEFAULT_VOICE
     jobs = routes(root, engine=engine, voice=voice, roots=roots)
     result = {"engine": engine, "voice": voice, "stages": jobs}
     save(config, result)

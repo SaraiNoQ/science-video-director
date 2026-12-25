@@ -17,6 +17,12 @@ git clone https://github.com/SaraiNoQ/science-video-director.git .agents/skills/
 
 > 用 $science-video-director 把已核准的分镜制作成中文视频。先验证一个关键转折，再制作全片，导出独立字幕并交给没有参与制作的代理审片。
 
+## 默认配音
+
+需要新旁白时，默认用 MiMo 云端 TTS（`mimo-v2.5-tts`，茉莉女声）。若未配置 `MIMO_API_KEY`，导演会优先请用户通过环境变量或终端隐藏输入提供密钥。无需在聊天里粘贴密钥。仅写稿、做分镜、审片或使用已有录音时不需要密钥。
+
+`init`、`route`、`build` 只准备本地材料，不发起合成。实际试音和分段生成见[配音说明](references/speech.md)。服务不可用时暂停配音，不自动换服务或下载模型。
+
 ## 快速自检
 
 脚本使用 Python 3.9 以上版本和标准库。对实测音轨和视频执行同步与检查时需要 FFmpeg、FFprobe。预览与成片所需的渲染器、配音服务由宿主提供。以下示例在仓库根目录运行。

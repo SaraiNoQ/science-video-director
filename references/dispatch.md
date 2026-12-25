@@ -26,6 +26,12 @@
 
 `init` 和 `route` 支持 `--engine auto|hyperframes|remotion|manim|custom`，`--voice sound|existing|silent|ttscn|mimo-v2-5-tts` 和可重复的 `--root 外部技能目录`。项目已有引擎优先，auto 只是检测结果。指定外部根移动后重新传参。只安装一个本导演也能用五份本地协议。外部渲染库、API 和音色未随包提供。
 
+### 配音优先级
+
+按本次 `--voice`、单集 `dispatch.json` 已选方式、单集继承的 `style.json` 中 `voice.route`、默认 `mimo-v2-5-tts` 的顺序选择。旧单集保留原有方式。要切换时执行 `python3 "$D" route "$E" --voice mimo-v2-5-tts`。显式指定其他方式时，忽略 MiMo 默认音色。
+
+MiMo 使用随包提供的云端调用脚本，无需另装同名技能。需要新配音时优先按[配音说明](speech.md)确认密钥。不要把密钥写入调度记录。仅在用户指定 Sound 配音时使用 `--voice sound`。
+
 ## 复用来源
 
 - 将 [Video Production Skills](https://github.com/Ucmp0001/video-production-skills/tree/ea682de6edf7520a73bdd3c69c0f1651729b6ca5/skills) 的四个编导与音画模块收在 partners 下。保留 [原许可](partners/video-production-skills.LICENSE)，入口改名为 ROLE，字幕检查改接本包 timedtext。

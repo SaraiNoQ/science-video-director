@@ -21,6 +21,7 @@ ENGINES = {
     "manim": ("manimce-best-practices", "manim"),
 }
 REFERENCES = Path(__file__).resolve().parents[1] / "references"
+DEFAULT_VOICE = "mimo-v2-5-tts"
 
 
 def _files(root, depth):
@@ -76,11 +77,11 @@ def _locations(project, roots):
         yield folder / "skills" / "remote-skills", 2
 
 
-def routes(project: Path, *, engine="auto", voice="sound", roots=()) -> list[dict]:
+def routes(project: Path, *, engine="auto", voice=DEFAULT_VOICE, roots=()) -> list[dict]:
     """Return stage records. An installed skill is not proof that a tool is available."""
     if engine not in (*ENGINES, "auto", "custom"):
         raise ValueError(f"Unknown engine: {engine}")
-    if voice not in ("sound", "existing", "silent", "ttscn", "mimo-v2-5-tts"):
+    if voice not in ("sound", "existing", "silent", "ttscn", DEFAULT_VOICE):
         raise ValueError(f"Unknown voice: {voice}")
     installed, plan = {}, []
     for root, depth in _locations(Path(project).expanduser().resolve(), roots):
@@ -107,7 +108,16 @@ def routes(project: Path, *, engine="auto", voice="sound", roots=()) -> list[dic
 
     for stage in ("story", "shots", "edit", "art", "motion"):
         partner(stage)
-    if voice == "sound":
+    if voice == DEFAULT_VOICE:
+        add(
+            "speech",
+            voice,
+            "需要新配音时先检查 MIMO_API_KEY，缺失时优先请用户安全配置，不回显密钥。"
+            "使用 MiMo 云端 TTS，默认茉莉女声。先试读，失败时暂停配音，不自动换服务。",
+            "provider",
+            str(REFERENCES / "speech.md"),
+        )
+    elif voice == "sound":
         add(
             "speech",
             "audiogen:generate-audio",
