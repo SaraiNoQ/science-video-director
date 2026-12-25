@@ -17,11 +17,17 @@ git clone https://github.com/SaraiNoQ/science-video-director.git .agents/skills/
 
 > 用 $science-video-director 把已核准的分镜制作成中文视频。先验证一个关键转折，再制作全片，导出独立字幕并交给没有参与制作的代理审片。
 
+## 先审稿，再制作
+
+仅审稿时，在下方 `init` 示例末尾加 `--scope script`，已有单集使用 `python3 "$D" route "$E" --scope script`。E 是单集目录。刷新时保留范围。此时只排编导、分镜和文字编辑，随包 MiMo 脚本会在读取凭据前停止。用户要求开做后再用 `python3 "$D" route "$E" --scope full`。直接要成片的项目仍默认 full。
+
+审稿交付 `build/narration.md`，分镜和出处另列。[跨镜连读](references/format.md)保留自然段，[改稿规范](references/craft.md)说明怎样核对批注和删除线。作者确认的写法可作为 writing 经验留在频道中。
+
 ## 默认配音
 
-需要新旁白时，默认用 MiMo 云端 TTS（`mimo-v2.5-tts`，茉莉女声）。若未配置 `MIMO_API_KEY`，导演会优先请用户通过环境变量或终端隐藏输入提供密钥。无需在聊天里粘贴密钥。仅写稿、做分镜、审片或使用已有录音时不需要密钥。
+需要新旁白时，默认用 MiMo 云端 TTS（`mimo-v2.5-tts`，茉莉女声）。优先读取 `MIMO_TTS_API_KEY`，兼容 `MIMO_API_KEY`。若均未配置，导演会优先请用户通过环境变量或终端隐藏输入提供密钥。无需在聊天里粘贴密钥。仅写稿、做分镜、审片或使用已有录音时不需要密钥。
 
-`init`、`route`、`build` 只准备本地材料，不发起合成。实际试音和分段生成见[配音说明](references/speech.md)。服务不可用时暂停配音，不自动换服务或下载模型。
+`init`、`route`、`build` 只准备本地材料，不发起合成。已定音色复用合格原声，按需补录，抽听语义疑点、接缝和片尾。分段生成见[配音说明](references/speech.md)。服务不可用时暂停配音，不自动换服务或下载模型。
 
 ## 快速自检
 

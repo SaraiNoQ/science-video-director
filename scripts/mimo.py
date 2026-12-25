@@ -12,11 +12,11 @@ import wave
 from pathlib import Path
 
 from routing import DEFAULT_VOICE
-from story import compile_tracks, load
+from story import compile_tracks, load, paragraphs
 
 
 def api_key():
-    key = os.environ.get("MIMO_API_KEY", "").strip()
+    key = os.environ.get("MIMO_TTS_API_KEY", "").strip() or os.environ.get("MIMO_API_KEY", "").strip()
     if not key and sys.stdin.isatty():
         # Refuse getpass's fallback to echoed input.
         with warnings.catch_warnings():
@@ -26,14 +26,17 @@ def api_key():
             except (getpass.GetPassWarning, EOFError):
                 pass
     if not key:
-        raise ValueError("请用户安全配置 MIMO_API_KEY 后再配音。")
+        raise ValueError("请用户安全配置 MIMO_TTS_API_KEY 或 MIMO_API_KEY 后再配音。")
     if not key.isascii() or not key.isprintable():
-        raise ValueError("请检查 MIMO_API_KEY 的格式。")
+        raise ValueError("请检查 MiMo 密钥的格式。")
     return key
 
 
 def passage(ep, ids):
-    if load(ep / "dispatch.json")["voice"] != DEFAULT_VOICE:
+    config = load(ep / "dispatch.json")
+    if config.get("scope", "full") != "full":
+        raise ValueError("当前仅审稿。确认开做后用 route --scope full 切换。")
+    if config["voice"] != DEFAULT_VOICE:
         raise ValueError("当前单集未选择 MiMo，不调用配音接口。")
     data = compile_tracks(ep, write=False)
     if load(ep / "build/timeline.json")["revision"] != data["revision"]:
@@ -46,7 +49,7 @@ def passage(ep, ids):
     speaker = voice["speaker"].strip()
     if speaker == "按当期要求沿用声音，首期选定后记录可复用的非敏感标识。":
         speaker = "茉莉"  # Legacy channel template.
-    text = "\n".join(s["spoken"] for s in shots[start:start + len(ids)])
+    text = "\n".join(paragraphs(shots[start:start + len(ids)], "spoken"))
     return {
         "model": "mimo-v2.5-tts",
         "audio": {"voice": speaker, "format": "wav"},
@@ -65,7 +68,7 @@ def synthesize(payload):
                      {"Content-Type": "application/json", "api-key": key})
         response = conn.getresponse()
         if response.status in (401, 403):
-            raise ValueError("MiMo 鉴权失败，请用户检查 MIMO_API_KEY 和服务权限。")
+            raise ValueError("MiMo 鉴权失败，请用户检查 MiMo 密钥和服务权限。")
         if response.status != 200:
             raise ValueError(f"MiMo 返回 HTTP {response.status}，暂停配音。")
         raw = response.read()

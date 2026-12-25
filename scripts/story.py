@@ -82,10 +82,12 @@ def validate(plan, style):
             require(c, "bridge", c["id"])
             if c["bridge"].strip() == chapters[i + 1].get("question"):
                 warnings.append(c["id"] + " 只复述了下一问，检查为何需要它")
-        for s in items(c.get("shots"), c["id"] + ".shots"):
+        for index, s in enumerate(items(c.get("shots"), c["id"] + ".shots")):
             require(s, "id line object before action after cut cue", c["id"] + ".shot")
             unique(s, seen)
             sid = s["id"]
+            if type(s.get("join_previous", False)) is not bool or (not index and s.get("join_previous")):
+                raise ValueError(f"{sid} join_previous 须为布尔值，且章首不能接续上一章")
             for opt in ("say", "caption"):
                 if opt in s:
                     require(s, opt, sid)
@@ -131,6 +133,17 @@ def words(lexicon):
         if "reading" in entry and len(term) != len(entry["reading"].split()):
             raise ValueError(f"{term} 字数与拼音数不符")
     return re.compile("|".join(map(re.escape, sorted(lexicon, key=len, reverse=True))) or r"(?!)")
+
+
+def paragraphs(shots, field):
+    """Keep authorial paragraph breaks independent of shot boundaries."""
+    result = []
+    for shot in shots:
+        if result and shot.get("join_previous"):
+            result[-1] += shot[field]
+        else:
+            result.append(shot[field])
+    return result
 
 
 def compile_tracks(ep, write=True):
@@ -218,7 +231,7 @@ def compile_tracks(ep, write=True):
     if write:
         out = ep / "build"
         save(out / "storyboard.md", "\n".join(board) + "\n")
-        save(out / "narration.md", "\n\n".join(s["line"] for s in shots) + "\n")
+        save(out / "narration.md", "\n\n".join(paragraphs(shots, "line")) + "\n")
         save(out / "speech.txt", "\n\n".join(delivery) + "\n")
         save(out / "captions.json", captions)
         save(out / "phonemes.json", terms)
